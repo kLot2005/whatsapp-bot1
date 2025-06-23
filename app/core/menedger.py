@@ -87,9 +87,12 @@ async def dialog_menedger(from_number: str, message_text: str):
               await save_message(from_number, message_text, role="user")
               logger.info(f"[{from_number}][{state}] - Инициирован запрос к GPT для генерации ответа {from_number}")
 
+    
               reply = await generate_reply(from_number, message_text, base_prompt)
 
+
               await queue_whatsapp_message(from_number, reply)
+             
               await save_message(from_number, reply, role="assistant")
 
               if await set_lead_state(from_number, "gpt_problem_dig_deeper"):
@@ -569,27 +572,27 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_has_official_income_by_phone(from_number, True):
                             raise Exception("Не удалось сохранить в БД 'has_official_income' (True)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Имеется ли у вас ТОО или ИП?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Имеется ли у вас ТОО или ИП?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Имеется ли у вас ТОО или ИП?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Имеется ли у вас ТОО или ИП?'")
 
-              if not await set_lead_state(from_number, "waiting_has_business"):
-                     raise Exception("Не удалось обновить состояние на 'waiting_has_business'")
+                     if not await set_lead_state(from_number, "waiting_has_business"):
+                            raise Exception("Не удалось обновить состояние на 'waiting_has_business'")
 
               elif msg in ["нет", "не было", "отсутствует"]:
                      if not await update_has_official_income_by_phone(from_number, False):
                             raise Exception("Не удалось сохранить в БД 'has_official_income' (False)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Имеется ли у вас ТОО или ИП?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Имеется ли у вас ТОО или ИП?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Имеется ли у вас ТОО или ИП?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Имеется ли у вас ТОО или ИП?'")
 
-              if not await set_lead_state(from_number, "waiting_has_business"):
-                     raise Exception("Не удалось обновить состояние на 'waiting_has_business'")
+                     if not await set_lead_state(from_number, "waiting_has_business"):
+                            raise Exception("Не удалось обновить состояние на 'waiting_has_business'")
 
               else:
                      if not await queue_whatsapp_message(from_number, 
@@ -616,27 +619,27 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_has_business_by_phone(from_number, True):
                             raise Exception("Не удалось сохранить в БД 'has_business' (True)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Имеется ли у вас имущество?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Имеется ли у вас имущество?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Имеется ли у вас имущество?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Имеется ли у вас имущество?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_property"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_property'")
+                     if not await set_lead_state(from_number, "awaiting_has_property"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_property'")
 
               elif msg in ["нет", "не было", "отсутствует"]:
                      if not await update_has_business_by_phone(from_number, False):
                             raise Exception("Не удалось сохранить в БД 'has_business' (False)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Имеется ли у вас имущество?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Имеется ли у вас имущество?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Имеется ли у вас имущество?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Имеется ли у вас имущество?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_property"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_property'")
+                     if not await set_lead_state(from_number, "awaiting_has_property"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_property'")
 
               else:
                      if not await queue_whatsapp_message(from_number, 
@@ -663,30 +666,30 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_has_property_by_phone(from_number, True):
                             raise Exception("Не удалось сохранить в БД 'has_property' (True)")
 
-              if not await queue_whatsapp_message(from_number,
-                     "🔹 *Укажите ваше имущество:*\n\n"
-                     "1. Дом\n2. Квартира\n3. Гараж\n4. Доля\n"
-                     "5. Автомобиль\n6. Акции\n7. Другое\n8. Нет имущества\n\n"
-                     "Можно выбрать несколько через запятую\n"
-                     "Пример: *1, 3, 5*"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Укажите ваше имущество'")
+                     if not await queue_whatsapp_message(from_number,
+                            "🔹 *Укажите ваше имущество:*\n\n"
+                            "1. Дом\n2. Квартира\n3. Гараж\n4. Доля\n"
+                            "5. Автомобиль\n6. Акции\n7. Другое\n8. Нет имущества\n\n"
+                            "Можно выбрать несколько через запятую\n"
+                            "Пример: *1, 3, 5*"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Укажите ваше имущество'")
 
-              if not await set_lead_state(from_number, "awaiting_property_types"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_property_types'")
+                     if not await set_lead_state(from_number, "awaiting_property_types"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_property_types'")
 
               elif msg in ["нет", "не было", "отсутствует"]:
                      if not await update_has_property_by_phone(from_number, False):
                             raise Exception("Не удалось сохранить в БД 'has_property' (False)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Есть ли у вас супруг(а)?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Есть ли у вас супруг(а)?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Есть ли у вас супруг(а)?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Есть ли у вас супруг(а)?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_spouse"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_spouse'")
+                     if not await set_lead_state(from_number, "awaiting_has_spouse"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_spouse'")
 
               else:
                      if not await queue_whatsapp_message(from_number, 
@@ -713,15 +716,15 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_property_types_by_phone(from_number, selected):
                             raise Exception("Не удалось сохранить в БД 'property_types'")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "✅ Данные сохранены\n"
-                     "🔹 *Есть ли у вас супруг(а)?*\n"
-                     "Ответьте Да/Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Есть ли у вас супруг(а)?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "✅ Данные сохранены\n"
+                            "🔹 *Есть ли у вас супруг(а)?*\n"
+                            "Ответьте Да/Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Есть ли у вас супруг(а)?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_spouse"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_spouse'")
+                     if not await set_lead_state(from_number, "awaiting_has_spouse"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_spouse'")
 
               else:
                      if not await queue_whatsapp_message(from_number, 
@@ -748,27 +751,27 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_has_spouse_by_phone(from_number, True):
                             raise Exception("Не удалось сохранить в БД 'has_spouse' (True)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Есть ли у вас несовершеннолетние дети?*\n"
-                     "Ответьте Да или Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Есть ли у вас несовершеннолетние дети?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Есть ли у вас несовершеннолетние дети?*\n"
+                            "Ответьте Да или Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Есть ли у вас несовершеннолетние дети?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_children"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_children'")
+                     if not await set_lead_state(from_number, "awaiting_has_children"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_children'")
 
               elif msg in ["нет", "не было", "отсутствует"]:
                      if not await update_has_spouse_by_phone(from_number, False):
                             raise Exception("Не удалось сохранить в БД 'has_spouse' (False)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Есть ли у вас несовершеннолетние дети?*\n"
-                     "Ответьте Да или Нет"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Есть ли у вас несовершеннолетние дети?'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Есть ли у вас несовершеннолетние дети?*\n"
+                            "Ответьте Да или Нет"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Есть ли у вас несовершеннолетние дети?'")
 
-              if not await set_lead_state(from_number, "awaiting_has_children"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_has_children'")
+                     if not await set_lead_state(from_number, "awaiting_has_children"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_has_children'")
 
               else:
                      if not await queue_whatsapp_message(from_number, 
@@ -795,36 +798,37 @@ async def dialog_menedger(from_number: str, message_text: str):
                      if not await update_has_children_by_phone(from_number, True):
                             raise Exception("Не удалось сохранить в БД 'has_children' (True)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Выберите ваш социальный статус:*\n\n"
-                     "1. Лицо с инвалидностью\n2. Получатель АСП\n"
-                     "3. Многодетная семья\n4. Иные пособия/льготы\n"
-                     "5. Не отношусь к льготным категориям\n\n"
-                     "Можно выбрать несколько через запятую\n"
-                     "Пример: *2, 3*"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Выберите ваш социальный статус'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Выберите ваш социальный статус:*\n\n"
+                            "1. Лицо с инвалидностью\n2. Получатель АСП\n"
+                            "3. Многодетная семья\n4. Иные пособия/льготы\n"
+                            "5. Не отношусь к льготным категориям\n\n"
+                            "Можно выбрать несколько через запятую\n"
+                            "Пример: *2, 3*"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Выберите ваш социальный статус'")
 
-              if not await set_lead_state(from_number, "awaiting_social_status"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_social_status'")
+                     if not await set_lead_state(from_number, "awaiting_social_status"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_social_status'")
+                     return
 
               elif msg in ["нет", "не было", "отсутствует"]:
                      if not await update_has_children_by_phone(from_number, False):
                             raise Exception("Не удалось сохранить в БД 'has_children' (False)")
 
-              if not await queue_whatsapp_message(from_number, 
-                     "🔹 *Выберите ваш социальный статус:*\n\n"
-                     "1. Лицо с инвалидностью\n2. Получатель АСП\n"
-                     "3. Многодетная семья\n4. Иные пособия/льготы\n"
-                     "5. Не отношусь к льготным категориям\n\n"
-                     "Можно выбрать несколько через запятую\n"
-                     "Пример: *2, 3*"
-              ):
-                     raise Exception("Не удалось отправить сообщение 'Выберите ваш социальный статус'")
+                     if not await queue_whatsapp_message(from_number, 
+                            "🔹 *Выберите ваш социальный статус:*\n\n"
+                            "1. Лицо с инвалидностью\n2. Получатель АСП\n"
+                            "3. Многодетная семья\n4. Иные пособия/льготы\n"
+                            "5. Не отношусь к льготным категориям\n\n"
+                            "Можно выбрать несколько через запятую\n"
+                            "Пример: *2, 3*"
+                     ):
+                            raise Exception("Не удалось отправить сообщение 'Выберите ваш социальный статус'")
 
-              if not await set_lead_state(from_number, "awaiting_social_status"):
-                     raise Exception("Не удалось обновить состояние на 'awaiting_social_status'")
-
+                     if not await set_lead_state(from_number, "awaiting_social_status"):
+                            raise Exception("Не удалось обновить состояние на 'awaiting_social_status'")
+                     return
               else:
                      if not await queue_whatsapp_message(from_number, 
                             "❗ Пожалуйста, ответьте Да или Нет"
@@ -881,7 +885,9 @@ async def dialog_menedger(from_number: str, message_text: str):
 
               bitrix_result = await send_lead_to_bitrix(client_data)
 
-              if not bitrix_result or ('error' in bitrix_result):
+              if not bitrix_result:
+                     logger.warning(f"⚠️ Ошибка при отправке в Bitrix24: Пустой ответ")
+              elif isinstance(bitrix_result, dict) and 'error' in bitrix_result:
                      logger.warning(f"⚠️ Ошибка при отправке в Bitrix24: {bitrix_result.get('error', 'Unknown error')}")
 
        except Exception as e:
