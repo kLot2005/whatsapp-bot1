@@ -30,8 +30,9 @@ services:
     depends_on:
       - db
       - redis
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"       # expose без публикации наружу — для nginx
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 3
 
   worker:
     build: .
@@ -51,7 +52,21 @@ services:
       - redis
     command: python3 -m app.workers.failed_worker
 
+  nginx:
+    image: nginx:stable-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    depends_on:
+      - web
 
-volumes:
-  pgdata:
-  redisdata:
+  certbot:
+    image: certbot/certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
