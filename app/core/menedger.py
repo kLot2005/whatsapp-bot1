@@ -393,6 +393,7 @@ async def dialog_menedger(from_number: str, message_text: str):
                      "✅ Данные сохранены\n"
                      "🔹 *Укажите общую сумму задолженности*\n"
                      "Можно указать примерную сумму в тенге\n"
+                     "Пример: *50 000 000*\n"
                      "Если неизвестно - отправьте '-'"
                      )
               else:
@@ -868,6 +869,8 @@ async def dialog_menedger(from_number: str, message_text: str):
               "Спасибо за предоставленную информацию!"
               ):
                      raise Exception("Не удалось отправить сообщение о завершении анкеты")
+              
+              await set_lead_state(from_number, "DONE")
 
               base = """Твоя задача - создать краткое описание проблемы клиента для юристов  это сообщение пойдет в Bitrix24 и мы юристы из Казахстана, не ставь нигде ** и * если что надо сделать жирным текстом используй такую конструкцию [b]Дети:[/b]"""
               problem = await generate_reply(from_number, "", base)
@@ -899,3 +902,6 @@ async def dialog_menedger(from_number: str, message_text: str):
                      )
               except Exception as send_error:
                      logger.error(f"[{from_number}] Ошибка при отправке сообщения об ошибке: {str(send_error)}", exc_info=True)
+
+    if state == "DONE":
+          await queue_whatsapp_message(from_number, "Ожидайте с вами свяжутся в бижайшее время")
