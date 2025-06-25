@@ -1,11 +1,9 @@
-# app/routers/whatsapp.py
-
 from fastapi import APIRouter, Request
 from app.core.menedger import dialog_menedger
+from app.config import VERIFY_TOKEN
+from app.logger_config import logger
 
 router = APIRouter()
-
-VERIFY_TOKEN = "danil2004"  # любой секретный текст
 
 @router.get("/whatsapp")
 async def verify(request: Request):
@@ -16,10 +14,8 @@ async def verify(request: Request):
 
 @router.post("/whatsapp")
 async def webhook(request: Request):
-    data = await request.json()
-    print("Получено сообщение:", data)
-
     try:
+        data = await request.json()
         entry_list = data.get('entry', [])
         for entry in entry_list:
             changes = entry.get('changes', [])
@@ -35,17 +31,17 @@ async def webhook(request: Request):
                         if 'text' in message:
                             message_text = message['text']['body']
                         elif 'button' in message:
-                            message_text = message['button']['text']  # кнопочные ответы
+                            message_text = message['button']['text']
                         else:
-                            print("Получен не текстовый тип сообщения.")
+                            logger.info(f"[{from_number}] - Получен не текстовый тип сообщения.")
 
                         if from_number and message_text:
-                            print(f"Сообщение от {from_number}: {message_text}")
+                            logger.info(f"[{from_number}] - Получено сообщение: {message_text}")
                             await dialog_menedger(from_number, message_text)
                         else:
-                            print("Нет текста или номера в сообщении")
+                            logger.warning(f"[{from_number}] - Нет текста или номера в сообщении")
 
     except Exception as e:
-        print(f"❌ Ошибка при обработке webhook: {e}")
+        logger.exception(f"❌ Ошибка при обработке webhook: {e}")
 
     return {"status": "ok"}

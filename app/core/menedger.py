@@ -29,6 +29,7 @@ from datetime import datetime
 from app.logger_config import logger
 from app.workers.queue_senders import queue_whatsapp_message
 from app.db.redis_client import redis_client
+from app.services.gpt_task_queuer import queue_gpt_task
 import json
 
 LOCK_TTL = 10
@@ -88,12 +89,9 @@ async def dialog_menedger(from_number: str, message_text: str):
               logger.info(f"[{from_number}][{state}] - Инициирован запрос к GPT для генерации ответа {from_number}")
 
     
-              reply = await generate_reply(from_number, message_text, base_prompt)
-
-
-              await queue_whatsapp_message(from_number, reply)
+              await queue_gpt_task(from_number, message_text, base_prompt)
+              logger.info(f"[{from_number}][{state}] - Задача отправлена в очередь GPT генерации")
              
-              await save_message(from_number, reply, role="assistant")
 
               if await set_lead_state(from_number, "gpt_problem_dig_deeper"):
                     logger.info(f"[{from_number}][{state}] - Состояние изменено на gpt_problem_dig_deeper для {from_number}")
@@ -118,51 +116,39 @@ async def dialog_menedger(from_number: str, message_text: str):
               Не говори что делать, задай конкретный уточняющий вопрос по делу.
               Попроси ответить одним сообщением.
               """
+
               await save_message(from_number, message_text, role="user")
-              logger.info(f"[{from_number}][{state}] - Сообщение пользователя {from_number} сохранено в истории")
+              logger.info(f"[{from_number}][{state}] - Сообщение пользователя сохранено")
 
-              start_time = datetime.now()
-              gpt_reply = await generate_reply(from_number, message_text, base_prompt)
-              exec_time = (datetime.now() - start_time).total_seconds()
-              
-              logger.info(f"[{from_number}][{state}] - GPT ответ сгенерирован за {exec_time:.2f} сек")
-              logger.debug(f"[{from_number}][{state}] - Ответ GPT ({len(gpt_reply)} chars): {gpt_reply[:200]}...")
-
-              if not gpt_reply or len(gpt_reply.strip()) < 10:
-                     logger.error(f"[{from_number}][{state}] - GPT вернул пустой или слишком короткий ответ")
-                     raise ValueError("Невалидный ответ от GPT")
-
-              await queue_whatsapp_message(from_number, gpt_reply)
-              await save_message(from_number, gpt_reply, role="assistant")
-              logger.info(f"[{from_number}][{state}] - Ответ успешно отправлен и сохранен")
+              await queue_gpt_task(from_number, message_text, base_prompt)
+              logger.info(f"[{from_number}][{state}] - Задача передана в очередь GPT")
 
               await set_lead_state(from_number, "gpt_offer_consultation")
               logger.info(f"[{from_number}][{state}] - Переход в состояние gpt_offer_consultation")
 
-              if "?" not in gpt_reply:
-                     logger.warning("GPT не задал вопрос в ответе")
-
        except Exception as e:
               logger.error(f"[{from_number}][{state}] - Ошибка в gpt_problem_dig_deeper: {str(e)}", exc_info=True)
-              
-              fallback_msg = "Благодарю за информацию. Чтобы предложить решение, мне нужно уточнить один момент. Расскажите, как давно у вас эта проблема?"
+
+              fallback_msg = (
+              "Благодарю за информацию. Чтобы предложить решение, мне нужно уточнить один момент. "
+              "Расскажите, как давно у вас эта проблема?"
+              )
               await queue_whatsapp_message(from_number, fallback_msg)
               await set_lead_state(from_number, "gpt_offer_consultation")
-              
               logger.info(f"[{from_number}] - Отправлен fallback-ответ и осуществлен переход")
 
-# ======================= STATE: gpt_offer_consultation (Предложение консультации клиенту) ============================
-    elif state == "gpt_offer_consultation":   
-          try:
-                logger.info(f"[CONSULTATION OFFER] - Начало обработки для {from_number}")
-                logger.debug(f"[{from_number}][{state}] - Входящее сообщение: {message_text[:200]}...")
 
-                base = """
-              Ты — ведущий Казахстанский юрист-консультант YCG. Сформулируй ответ клиенту по следующим правилам:
+# ======================= STATE: gpt_offer_consultation (Предложение консультации клиенту) ============================
+    elif state == "gpt_offer_consultation":
+       try:
+              logger.info(f"[CONSULTATION OFFER] - Начало обработки для {from_number}")
+              logger.debug(f"[{from_number}][{state}] - Входящее сообщение: {message_text[:200]}...")
+
+              base_prompt = """Ты — ведущий Казахстанский юрист-консультант YCG. Сформулируй ответ клиенту по следующим правилам:
               1. Формат ответа:
               Исходя из описанной ситуации с {кратко_суть_проблемы}, мы наблюдаем {основные_риски}.
-              Не задавай ни одного вопроса Будь краток и твоя главная задача убедить человека что ему надо к нам придти
-              Когда хочешь сделать текст жирным делай вот так ->  *привет*
+              Не задавай ни одного вопроса. Будь краток и твоя главная задача — убедить человека что ему надо к нам прийти.
+              Когда хочешь сделать текст жирным делай вот так -> *привет*
               2. Требования к стилю:
               ▸ Строго на "Вы"
               ▸ Уважительно, но твердо
@@ -178,52 +164,26 @@ async def dialog_menedger(from_number: str, message_text: str):
               - Предложить варианты реструктуризации
               - Защитить ваши права как заемщика
               Запишитесь на бесплатную консультацию в YCG — это единственный способ получить точный прогноз и план действий.»
-              5. Запрещено:
-              × Давать конкретные юридические советы
-              × Использовать шаблонные фразы
-              × Упоминать конкурентов
               """
-                
-                await save_message(from_number, message_text, role="user")
-                logger.debug(f"[{from_number}][{state}] - сообщение пользователя сохранено в историю")
 
-                start_time = datetime.now()
-                reply = await generate_reply(from_number, message_text, base)
-                exec_time = (datetime.now() - start_time).total_seconds()
-                logger.info(f"[{from_number}][{state}] - GPT ответ сгенирован за {exec_time:.2f} сек")
+              await save_message(from_number, message_text, role="user")
+              logger.info(f"[{from_number}][{state}] - Сообщение пользователя сохранено")
 
-                if not reply or len(reply.strip()) < 20:
-                     logger.error(f"[{from_number}][{state}] - GPT вернул неполноценный ответ")
-                     raise ValueError("Недостаточный ответ от GPT")
+              await queue_gpt_task(
+              from_number, 
+              message_text, 
+              base_prompt, 
+              postfix="✅ Готовы ли Вы заполнить анкету для записи на бесплатную консультацию? Пожалуйста, напишите: Да или Нет"
+              )
+              logger.info(f"[{from_number}][{state}] - Задача передана в очередь GPT")
 
-                final_reply = (
-                     f"{reply.strip()}\n\n"
-                     "✅ Готовы ли Вы записаться на бесплатную консультацию?\n"
-                     "Пожалуйста, напишите: Да или Нет"
-                     )
+              await set_lead_state(from_number, "questionnaire")
+              logger.info(f"[{from_number}][{state}] - Переход в состояние questionnaire")
 
-                await queue_whatsapp_message(from_number, final_reply)
-                logger.info(f"[{from_number}][{state}] - отправлен финальный ответ")
-
-                await save_message(from_number, final_reply, role="assistant")
-                logger.info(f"[{from_number}][{state}] - ответ сохранен в БД")
-
-                await set_lead_state(from_number, "questionnaire")
-                logger.info(f"[{from_number}][{state}] - переход на состояние -> 'questionnaire'")
+       except Exception as e:
+              logger.error(f"[{from_number}][{state}] - Ошибка в gpt_offer_consultation: {str(e)}", exc_info=True)
 
 
-          except Exception as e:
-                logger.error(f"[{from_number}][{state}] - Критическая ошибка в gpt_offer_consultation: {str(e)}", exc_info=True)
-
-                fallback_msg = (
-              "Благодарю за информацию. Для точной оценки вашего случая "
-              "необходима консультация юриста YCG. Это бесплатно и ни к чему не обязывает. "
-              "Готовы ли вы продолжить? (Да/Нет)"
-                )
-
-                await queue_whatsapp_message(from_number, fallback_msg)
-                await set_lead_state(from_number, "questionnaire")
-                logger.info(f"[{from_number}][{state}] - Отправлен fallback-вариант для {from_number}")
 
 # ======================= STATE: questionnaire (Опрос клиента перед анкетой) ============================
     elif state == "questionnaire":
@@ -252,7 +212,7 @@ async def dialog_menedger(from_number: str, message_text: str):
 # ======================= STATE: awaiting_full_name (Ожидание полного ФИО клиента) ============================
     elif state == "awaiting_full_name":
        try:
-             cleaned_name = message_text.strip()
+             cleaned_name = message_text.strip().title()
 
              if not is_valid_full_name(cleaned_name):
                    await queue_whatsapp_message(from_number,"⚠️ Неверный формат ФИО. Требуется:\n"
@@ -264,7 +224,7 @@ async def dialog_menedger(from_number: str, message_text: str):
              encrypted_name = encrypt(cleaned_name)
              await update_full_name_by_phone(from_number, encrypted_name)
 
-             await queue_whatsapp_message(from_number, "✅ ФИО сохранено!\n\n📍 *В каком городе вы проживаете?*\nПример: *Нур-Султан* или *Алматы*")
+             await queue_whatsapp_message(from_number, "✅ ФИО сохранено!\n📍 *В каком городе вы проживаете?*\nПример: *Астана* или *Алматы*")
              await set_lead_state(from_number, "awaiting_city")
        
        except Exception as e:
@@ -339,8 +299,8 @@ async def dialog_menedger(from_number: str, message_text: str):
                      raise Exception("Не удалось сохранить ИИН в базе данных")
 
               credit_types_message = (
-              "✅ ИИН успешно принят!\n\n"
-              "🔹 *Выберите типы ваших кредитов:*\n\n"
+              "✅ ИИН успешно принят!\n"
+              "🔹 *Выберите типы ваших кредитов:*\n"
               "1. Потребительский кредит\n"
               "2. Залоговый кредит\n"
               "3. Автокредит\n"
@@ -668,9 +628,9 @@ async def dialog_menedger(from_number: str, message_text: str):
                             raise Exception("Не удалось сохранить в БД 'has_property' (True)")
 
                      if not await queue_whatsapp_message(from_number,
-                            "🔹 *Укажите ваше имущество:*\n\n"
+                            "🔹 *Укажите ваше имущество:*\n"
                             "1. Дом\n2. Квартира\n3. Гараж\n4. Доля\n"
-                            "5. Автомобиль\n6. Акции\n7. Другое\n8. Нет имущества\n\n"
+                            "5. Автомобиль\n6. Акции\n7. Другое\n8. Нет имущества\n"
                             "Можно выбрать несколько через запятую\n"
                             "Пример: *1, 3, 5*"
                      ):
@@ -754,7 +714,7 @@ async def dialog_menedger(from_number: str, message_text: str):
 
                      if not await queue_whatsapp_message(from_number, 
                             "🔹 *Есть ли у вас несовершеннолетние дети?*\n"
-                            "Ответьте Да или Нет"
+                            "Ответьте Да/Нет"
                      ):
                             raise Exception("Не удалось отправить сообщение 'Есть ли у вас несовершеннолетние дети?'")
 
@@ -800,10 +760,10 @@ async def dialog_menedger(from_number: str, message_text: str):
                             raise Exception("Не удалось сохранить в БД 'has_children' (True)")
 
                      if not await queue_whatsapp_message(from_number, 
-                            "🔹 *Выберите ваш социальный статус:*\n\n"
+                            "🔹 *Выберите ваш социальный статус:*\n"
                             "1. Лицо с инвалидностью\n2. Получатель АСП\n"
                             "3. Многодетная семья\n4. Иные пособия/льготы\n"
-                            "5. Не отношусь к льготным категориям\n\n"
+                            "5. Не отношусь к льготным категориям\n"
                             "Можно выбрать несколько через запятую\n"
                             "Пример: *2, 3*"
                      ):

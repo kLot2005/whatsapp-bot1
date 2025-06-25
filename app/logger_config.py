@@ -1,8 +1,10 @@
-# app/logger_config.py
-
 import logging
+import time
 from datetime import datetime
 from colorlog import ColoredFormatter
+
+# Это заставит логгер использовать локальное время
+logging.Formatter.converter = time.localtime
 
 color_formatter = ColoredFormatter(
     fmt="%(log_color)s%(asctime)s - %(levelname)s - %(message)s",
