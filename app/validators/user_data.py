@@ -2,7 +2,7 @@ import re
 
 def is_valid_full_name(text:str) -> bool:
     parts = text.strip().split()
-    if len(parts) > 2:
+    if len(parts) not in (2,3):
         return False
     
     pattern = r"^[A-ZА-ЯӘҒҚҢӨҰҮҺІЁ][a-zа-яәғқңөұүһіё]+$"

@@ -44,7 +44,7 @@ services:
 
   gpt_worker_1:
     build: .
-    command: python3 -m app.workers.gpt_worker
+    command: sh -c "sleep 5 && python3 -m app.workers.gpt_worker"
     env_file: .env.gpt1
     restart: always
     depends_on:
@@ -52,7 +52,7 @@ services:
 
   gpt_worker_2:
     build: .
-    command: python3 -m app.workers.gpt_worker
+    command: sh -c "sleep 5 && python3 -m app.workers.gpt_worker"
     env_file: .env.gpt2
     restart: always
     depends_on:
@@ -60,7 +60,7 @@ services:
 
   gpt_worker_3:
     build: .
-    command: python3 -m app.workers.gpt_worker
+    command: sh -c "sleep 5 && python3 -m app.workers.gpt_worker"
     env_file: .env.gpt3
     restart: always
     depends_on:
@@ -68,7 +68,7 @@ services:
 
   gpt_worker_4:
     build: .
-    command: python3 -m app.workers.gpt_worker
+    command: sh -c "sleep 5 && python3 -m app.workers.gpt_worker"
     env_file: .env.gpt4
     restart: always
     depends_on:
@@ -76,7 +76,7 @@ services:
 
   gpt_worker_5:
     build: .
-    command: python3 -m app.workers.gpt_worker
+    command: sh -c "sleep 5 && python3 -m app.workers.gpt_worker"
     env_file: .env.gpt5
     restart: always
     depends_on:

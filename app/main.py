@@ -11,7 +11,7 @@ app.include_router(whatsapp.router)
 
 @app.get("/")
 async def root():
-    return {"message": "Бот работает!"}
+    return {"message": "Бот работает! Hello Bot"}
 
 logger = logging.getLogger("uvicorn.error")
 
