@@ -19,7 +19,7 @@ def normalize_phone(phone: str) -> str:
     elif phone.startswith("8"):
         phone = "7" + phone[1:]
     elif phone.startswith("+"):
-        phone = phone[1:]  # убираем любой другой "+"
+        phone = phone[1:] 
     return phone
 
 class TwilioAPIError(Exception):
