@@ -10,8 +10,8 @@
 - ⚡ FastAPI
 - 🐘 PostgreSQL
 - 🔥 Redis
-- 🧠 OpenAI (через OpenRouter API)
-- 📞 Twilio WhatsApp API
+- 🧠 OpenAI / DeepSeek (через OpenRouter API)
+- 📲 Meta WhatsApp Cloud API
 - 🐳 Docker + Docker Compose
 
 ---
@@ -23,32 +23,45 @@
 ```bash
 git clone https://github.com/yourusername/whatsapp-chatBot.git
 cd whatsapp-chatBot
+```
 
-Создай .env файл в корне проекта:
+2. **Создай `.env` файл в корне проекта:**
 
+```env
+# PostgreSQL
 DB_USER=myuser
 DB_PASS=mypassword
 DB_NAME=whatsapp
 DB_HOST=localhost
 DB_PORT=5432
 
+# Redis
 REDIS_HOST=127.0.0.1
 REDIS_PORT=6379
 
-OPENROUTER_API_KEY=sk-...
+# GPT (DeepSeek)
+DEEPSEEK_API_KEY=sk-твой_ключ_от_deepseek
 
-TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-TWILIO_AUTH_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-TWILIO_WHATSAPP_NUMBER=whatsapp:+14155238886
+# Meta WhatsApp Cloud API
+META_ACCESS_TOKEN=your_meta_access_token
+META_PHONE_NUMBER_ID=your_phone_number_id
+VERIFY_TOKEN=your_verify_token
 
+# Безопасность
 ENCRYPTION_KEY=...
+```
 
-Запусти проект с Docker Compose:
+3. **Запусти проект с Docker Compose:**
 
+```bash
 docker-compose up --build
+```
 
-⚙️ Структура проекта
+---
 
+## ⚙️ Структура проекта
+
+```
 whatsapp-chatBot/
 app/
 │
@@ -57,7 +70,7 @@ app/
 │   ├── deepseek.py
 │   └── menedger.py
 │
-├── services/          # Внешние интеграции (Twilio, Bitrix и др.)
+├── services/          # Внешние интеграции (Meta API, Bitrix и др.)
 │   ├── messenger.py
 │   ├── create_task_in_bitrix.py
 │   └── security.py
@@ -85,32 +98,35 @@ app/
 │
 ├── logger_config.py   # Логгер
 └── config.py          # Конфигурация проекта (dotenv, ключи и т.п.)
+```
 
+---
 
-🔧 Возможности
+## 🔧 Возможности
 
-    📲 Общение с клиентами через WhatsApp
+- 📲 Общение с клиентами через WhatsApp (Meta Cloud API)
+- 🧠 Ответы с помощью GPT (OpenRouter / DeepSeek)
+- 💾 Хранение информации в PostgreSQL
+- ⚙️ Управление состоянием через Redis
+- ✅ Валидация данных (ФИО, ИИН, кредиты, доходы и др.)
+- 📋 Пошаговая анкета для оценки банкротства
 
-    🧠 Ответы с помощью GPT (OpenRouter API)
+---
 
-    💾 Хранение информации в PostgreSQL
+## 🧪 Примеры API
 
-    ⚙️ Управление состоянием через Redis
+### `GET /whatsapp`
+Верификация Webhook Meta (подтверждение подписки).
 
-    ✅ Валидация данных (ФИО, ИИН, кредиты, доходы и др.)
+### `POST /whatsapp`
+Webhook для получения входящих сообщений от Meta WhatsApp Cloud API.
 
-    📋 Пошаговая анкета для оценки банкротства
+---
 
-🧪 Примеры API
-
-POST /whatsapp
-
-Webhook для получения входящих сообщений от Twilio.
-📄 Лицензия
+## 📄 Лицензия
 
 MIT — свободно использовать, менять и распространять.
-👨‍💻 Автор
+
+## 👨‍💻 Автор
 
 Разработчик: @danilstenkin
-
-

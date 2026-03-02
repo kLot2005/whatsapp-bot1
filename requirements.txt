@@ -39,7 +39,6 @@ SQLAlchemy==2.0.41
 starlette==0.46.2
 tenacity==8.2.3
 tqdm==4.67.1
-twilio==9.6.2
 typing_extensions==4.14.0
 typing-inspection==0.4.1
 urllib3==2.4.0

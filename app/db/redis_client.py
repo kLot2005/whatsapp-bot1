@@ -4,12 +4,19 @@ import os
 import json
 from app.logger_config import logger
 
-redis_client = redis.Redis(
-    host=os.getenv("REDIS_HOST", "127.0.0.1"),
-    port=int(os.getenv("REDIS_PORT", 6379)),
-    db=0,
-    decode_responses=True
-)
+# Railway предоставляет REDIS_URL автоматически
+# Для локального Docker — используем REDIS_HOST / REDIS_PORT
+REDIS_URL = os.getenv("REDIS_URL")
+
+if REDIS_URL:
+    redis_client = redis.from_url(REDIS_URL, decode_responses=True)
+else:
+    redis_client = redis.Redis(
+        host=os.getenv("REDIS_HOST", "127.0.0.1"),
+        port=int(os.getenv("REDIS_PORT", 6379)),
+        db=0,
+        decode_responses=True
+    )
 
 REDIS_TTL = 60 * 60 * 24 * 30  # 30 дней
 
